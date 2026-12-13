@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MTA AI Chatbot</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#0f172a,#1e293b);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.chat-container{
+    width:95%;
+    max-width:1000px;
+    height:90vh;
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0px 10px 30px rgba(0,0,0,0.3);
+}
+
+.header{
+    background:linear-gradient(135deg,#2563eb,#7c3aed);
+    color:white;
+    padding:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.bot-section{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.bot-icon{
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    background:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:30px;
+}
+
+.status{
+    font-size:14px;
+    opacity:0.8;
+}
+
+.dark-btn{
+    padding:10px 15px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+#chat-box{
+    height:calc(90vh - 180px);
+    overflow-y:auto;
+    padding:20px;
+    background:#f8fafc;
+}
+
+.user{
+    text-align:right;
+    margin:15px 0;
+}
+
+.bot{
+    text-align:left;
+    margin:15px 0;
+}
+
+.user span{
+    background:#2563eb;
+    color:white;
+    padding:12px 18px;
+    border-radius:20px;
+    display:inline-block;
+    max-width:70%;
+}
+
+.bot span{
+    background:#e2e8f0;
+    color:black;
+    padding:12px 18px;
+    border-radius:20px;
+    display:inline-block;
+    max-width:70%;
+}
+
+.input-area{
+    display:flex;
+    padding:15px;
+    gap:10px;
+    background:white;
+}
+
+input{
+    flex:1;
+    padding:15px;
+    border:2px solid #ddd;
+    border-radius:15px;
+    font-size:16px;
+}
+
+input:focus{
+    outline:none;
+    border-color:#2563eb;
+}
+
+.send-btn{
+    background:#2563eb;
+    color:white;
+    border:none;
+    border-radius:15px;
+    padding:15px 25px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.send-btn:hover{
+    background:#1d4ed8;
+}
+
+.dark{
+    background:#0f172a;
+}
+
+.dark .chat-container{
+    background:#1e293b;
+}
+
+.dark #chat-box{
+    background:#0f172a;
+}
+
+.dark input{
+    background:#1e293b;
+    color:white;
+    border-color:#334155;
+}
+
+.dark .bot span{
+    background:#334155;
+    color:white;
+}
+
+</style>
+</head>
+<body>
+
+<div class="chat-container">
+
+<div class="header">
+
+<div class="bot-section">
+
+<div class="bot-icon">
+🤖
+</div>
+
+<div>
+<h2>MTA AI Chatbot</h2>
+<div class="status">🟢 Online</div>
+</div>
+
+</div>
+
+<button class="dark-btn" onclick="toggleDarkMode()">
+🌙 Theme
+</button>
+
+</div>
+
+<div id="chat-box">
+
+<div class="bot">
+<span>
+🤖 Hello! Welcome to MTA AI Chatbot.
+</span>
+</div>
+
+</div>
+
+<div class="input-area">
+
+<input
+type="text"
+id="message"
+placeholder="Ask me anything..."
+>
+
+<button
+class="send-btn"
+onclick="sendMessage()">
+Send
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+async function sendMessage(){
+
+    let msg=document.getElementById("message").value;
+
+    if(msg.trim()===""){
+        return;
+    }
+
+    let chatBox=document.getElementById("chat-box");
+
+    chatBox.innerHTML += `
+    <div class="user">
+        <span>👤 ${msg}</span>
+    </div>
+    `;
+
+    try{
+
+        let response = await fetch('/chat',{
+            method:'POST',
+            headers:{
+                'Content-Type':'application/json'
+            },
+            body:JSON.stringify({
+                message:msg
+            })
+        });
+
+        let data = await response.json();
+
+        chatBox.innerHTML += `
+        <div class="bot">
+            <span>🤖 ${data.reply}</span>
+        </div>
+        `;
+
+    }catch(error){
+
+        chatBox.innerHTML += `
+        <div class="bot">
+            <span>🤖 Server Error</span>
+        </div>
+        `;
+    }
+
+    document.getElementById("message").value="";
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+document.getElementById("message")
+.addEventListener("keypress",function(event){
+
+    if(event.key==="Enter"){
+        sendMessage();
+    }
+
+});
+
+function toggleDarkMode(){
+    document.body.classList.toggle("dark");
+}
+
+</script>
+
+</body>
+</html>
